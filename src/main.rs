@@ -4,8 +4,7 @@ use std::io;
 use std::os::windows::io::AsRawHandle;
 use std::path::Path;
 
-use windows::Win32::Foundation::HANDLE;
-use windows::Win32::Storage::FileSystem::{
+use windows_sys::Win32::Storage::FileSystem::{
     GetFileInformationByHandleEx,
     FILE_BASIC_INFO,
     FileBasicInfo,
@@ -20,28 +19,43 @@ fn filetime_to_unix_seconds(filetime: i64) -> i64 {
 fn get_file_times(path: &Path) -> io::Result<()> {
     let file = File::open(path)?;
 
-    let handle = HANDLE(file.as_raw_handle() as *mut _);
+    let handle = file.as_raw_handle() as windows_sys::Win32::Foundation::HANDLE;
     let mut info = FILE_BASIC_INFO::default();
 
-    unsafe {
+    let success = unsafe {
         GetFileInformationByHandleEx(
             handle,
             FileBasicInfo,
-            &mut info as *mut _ as *mut _,
+            &mut info as *mut FILE_BASIC_INFO as *mut _,
             std::mem::size_of::<FILE_BASIC_INFO>() as u32,
         )
-        .map_err(io::Error::other)?;
+    };
+
+    if success == 0 {
+        return Err(io::Error::last_os_error());
     }
 
     println!("\nFile: {}", path.display());
 
-    println!("Creation Time:       {}",filetime_to_unix_seconds(info.CreationTime));
+    println!(
+        "Creation Time:       {}",
+        filetime_to_unix_seconds(info.CreationTime)
+    );
 
-    println!("Last Access Time:    {}",filetime_to_unix_seconds(info.LastAccessTime));
+    println!(
+        "Last Access Time:    {}",
+        filetime_to_unix_seconds(info.LastAccessTime)
+    );
 
-    println!("Last Write Time:     {}",filetime_to_unix_seconds(info.LastWriteTime));
+    println!(
+        "Last Write Time:     {}",
+        filetime_to_unix_seconds(info.LastWriteTime)
+    );
 
-    println!("Change Time (ctime): {}",filetime_to_unix_seconds(info.ChangeTime));
+    println!(
+        "Change Time (ctime): {}",
+        filetime_to_unix_seconds(info.ChangeTime)
+    );
 
     Ok(())
 }
