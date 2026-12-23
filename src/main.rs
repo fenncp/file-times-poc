@@ -37,11 +37,20 @@ fn get_file_times(path: &Path) -> io::Result<()> {
 
     println!("\nFile: {}", path.display());
 
-    println!("Creation Time:       {}",filetime_to_unix_seconds(info.CreationTime));
+    println!(
+        "Creation Time:       {}",
+        filetime_to_unix_seconds(info.CreationTime)
+    );
 
-    println!("Last Access Time:    {}",filetime_to_unix_seconds(info.LastAccessTime));
+    println!(
+        "Last Access Time:    {}",
+        filetime_to_unix_seconds(info.LastAccessTime)
+    );
 
-    println!("Last Write Time:     {}",filetime_to_unix_seconds(info.LastWriteTime));
+    println!(
+        "Last Write Time:     {}",
+        filetime_to_unix_seconds(info.LastWriteTime)
+    );
 
     println!("Change Time: {}",filetime_to_unix_seconds(info.ChangeTime));
 
