@@ -3,7 +3,7 @@ mod fs;
 #[cfg(windows)]
 mod fs_windows;
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(unix)]
 mod fs_unix;
 
 use std::{io, path::Path};
