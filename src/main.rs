@@ -7,19 +7,19 @@ fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()
     let source_times = file_system.get_file_times(source)?;
 
     println!("Source Path: {}", source.display());
-    println!("Source timestamps:");
+    println!("\nSource timestamps:");
     file_system.print_times(&source_times);
 
     fs::copy(source, destination)?;
-    println!("\nDestination Path: {}", destination.display());
+    println!("\n\nDestination Path: {}", destination.display());
 
     let destination_times = file_system.get_file_times(destination)?;
-    println!("Destination timestamps before update:");
+    println!("\nDestination timestamps before update:");
     file_system.print_times(&destination_times);
 
     file_system.update_file_times(destination, &source_times)?;
     let destination_times = file_system.get_file_times(destination)?;
-    println!("Destination timestamps after update:");
+    println!("\nDestination timestamps after update:");
     file_system.print_times(&destination_times);
 
     Ok(())

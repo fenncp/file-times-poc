@@ -45,17 +45,22 @@ pub fn platform_file_system() -> impl FileSystem {
         crate::fs_windows::platform_file_system()
     }
 
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
-        UnsupportedBackend
+        crate::fs_unix::platform_file_system()
+    }
+
+    #[cfg(not(any(windows, unix)))]
+    {
+        UnsupportedFileSystem
     }
 }
 
-#[cfg(not(windows))]
-struct UnsupportedBackend;
+#[cfg(not(any(windows, unix)))]
+struct UnsupportedFileSystem;
 
-#[cfg(not(windows))]
-impl FileSystem for UnsupportedBackend {
+#[cfg(not(any(windows, unix)))]
+impl FileSystem for UnsupportedFileSystem {
     fn get_file_times(&self, _path: &Path) -> io::Result<FileTimes> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
