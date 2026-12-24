@@ -3,7 +3,7 @@ use std::{
     io,
     os::windows::io::AsRawHandle,
     path::Path,
-    time::{Duration, UNIX_EPOCH},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use windows_sys::Win32::Storage::FileSystem::{
@@ -90,19 +90,25 @@ fn to_filetime(value: Option<SystemTime>) -> io::Result<i64> {
         return Ok(0);
     };
 
-    let duration = value.duration_since(UNIX_EPOCH).map_err(|_| {
-        io::Error::new(io::ErrorKind::InvalidInput, "Timestamp before Unix epoch")
-    })?;
-
-    let ticks = i128::from(duration.as_secs()) * TICKS_PER_SECOND
-        + i128::from(duration.subsec_nanos() / 100)
-        + WINDOWS_EPOCH_OFFSET;
+    let unix_100ns = match value.duration_since(UNIX_EPOCH) {
+        Ok(duration) => {
+            i128::from(duration.as_secs()) * HUNDRED_NS_PER_SECOND
+                + i128::from(duration.subsec_nanos() / 100)
+        }
+        Err(error) => {
+            -(i128::from(error.duration().as_secs()) * HUNDRED_NS_PER_SECOND
+                + i128::from(error.duration().subsec_nanos() / 100))
+        }
+    };
+    let ticks = unix_100ns + WINDOWS_EPOCH_OFFSET_100NS;
 
     i64::try_from(ticks).map_err(|_| {
-        io::Error::new(io::ErrorKind::InvalidInput, "Timestamp out of range")
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "timestamp is outside the Windows FILE_BASIC_INFO range",
+        )
     })
 }
-
 
 /// Return the Windows filesystem backend through the shared trait.
 pub fn platform_backend() -> impl FileSystem {
