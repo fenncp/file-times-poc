@@ -10,12 +10,12 @@ fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()
     println!("\nSource timestamps:");
     file_system.print_times(&source_times);
 
-    fs::copy(source, destination)?;
-    println!("\n\nDestination Path: {}", destination.display());
-
     let destination_times = file_system.get_file_times(destination)?;
     println!("\nDestination timestamps before update:");
     file_system.print_times(&destination_times);
+
+    fs::copy(source, destination)?;
+    println!("\n\nDestination Path: {}", destination.display());
 
     file_system.update_file_times(destination, &source_times)?;
     let destination_times = file_system.get_file_times(destination)?;
@@ -27,7 +27,7 @@ fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()
 
 fn main() -> io::Result<()> {
     let source = Path::new(r"./data/test.txt");
-    let destination = Path::new(r"./data/test_copy.txt");
+    let destination = Path::new(r"./test_copy_4.txt");
 
     if !source.exists() {
         return Err(io::Error::new(
