@@ -1,4 +1,4 @@
-use std::{fs, io, path::Path};
+use std::{io, path::Path};
 
 use file_windows_poc::fs::{FileSystem, platform_file_system};
 
@@ -13,8 +13,7 @@ fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()
     let destination_times = file_system.get_file_times(destination)?;
     println!("\nDestination timestamps before update:");
     file_system.print_times(&destination_times);
-
-    fs::copy(source, destination)?;
+    
     println!("\n\nDestination Path: {}", destination.display());
 
     file_system.update_file_times(destination, &source_times)?;
