@@ -4,7 +4,26 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-/// Access, birth, metadata-change, and data-modification timestamps.
+/// Timestamp field mappings:
+///
+/// ```text
+/// Field  Windows FILE_BASIC_INFO  Unix stat
+/// atime  LastAccessTime           st_atime
+/// btime  CreationTime             Linux: statx btime; macOS: st_birthtime
+/// ctime  ChangeTime               st_ctime
+/// mtime  LastWriteTime            st_mtime
+/// ```
+///
+/// Unix birth time may be unavailable.
+///
+/// io-fs `metaio` mappings:
+/// ```text
+/// Field  Windows          Unix
+/// atime  LastAccessTime   st_atime
+/// btime  Not read         Not read
+/// ctime  CreationTime     st_ctime
+/// mtime  LastWriteTime    st_mtime
+/// ```
 /// `None` means unavailable when reading and unchanged when updating.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileTimes {
