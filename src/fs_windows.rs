@@ -10,7 +10,7 @@ use windows_sys::Win32::Storage::FileSystem::{
     FILE_BASIC_INFO, FileBasicInfo, GetFileInformationByHandleEx, SetFileInformationByHandle,
 };
 
-use crate::fs::{FileTimes, FileSystem};
+use crate::fs::{FileSystem, FileTimes};
 
 const WINDOWS_EPOCH_OFFSET_100NS: i128 = 116_444_736_000_000_000;
 const HUNDRED_NS_PER_SECOND: i128 = 10_000_000;
@@ -110,7 +110,7 @@ fn to_filetime(value: Option<SystemTime>) -> io::Result<i64> {
     })
 }
 
-/// Return the Windows filesystem backend through the shared trait.
-pub fn platform_backend() -> impl FileSystem {
+/// Return the Windows filesystem through the shared trait.
+pub fn platform_file_system() -> impl FileSystem {
     FsWindows
 }

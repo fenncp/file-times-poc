@@ -16,19 +16,33 @@ pub trait FileSystem {
     fn update_file_times(&self, path: &Path, times: &FileTimes) -> io::Result<()>;
 
     fn print_times(&self, times: &FileTimes) {
-        println!("Access time (atime):  {:?}", times.atime);
-        println!("Birth time (btime):   {:?}", times.btime);
-        println!("Change time (ctime):  {:?}", times.ctime);
-        println!("Modify time (mtime):  {:?}", times.mtime);
+        println!("Access time (atime):  {}", format_time(times.atime));
+        println!("Birth time (btime):   {}", format_time(times.btime));
+        println!("Change time (ctime):  {}", format_time(times.ctime));
+        println!("Modify time (mtime):  {}", format_time(times.mtime));
     }
 }
 
+fn format_time(value: Option<SystemTime>) -> String {
+    let Some(value) = value else {
+        return "unavailable".to_owned();
+    };
 
-/// Return the filesystem backend for the current platform.
-pub fn platform_backend() -> impl FileSystem {
+    let seconds = match value.duration_since(SystemTime::UNIX_EPOCH) {
+        Ok(duration) => duration.as_secs() as i128,
+        Err(error) => {
+            let duration = error.duration();
+            -(duration.as_secs() as i128) - i128::from(duration.subsec_nanos() != 0)
+        }
+    };
+    seconds.to_string()
+}
+
+/// Return the filesystem implementation for the current platform.
+pub fn platform_file_system() -> impl FileSystem {
     #[cfg(windows)]
     {
-        crate::fs_windows::platform_backend()
+        crate::fs_windows::platform_file_system()
     }
 
     #[cfg(not(windows))]
@@ -45,14 +59,14 @@ impl FileSystem for UnsupportedBackend {
     fn get_file_times(&self, _path: &Path) -> io::Result<FileTimes> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
-            "file timestamp backend is not implemented for this platform",
+            "file timestamp operations are not implemented for this platform",
         ))
     }
 
     fn update_file_times(&self, _path: &Path, _times: &FileTimes) -> io::Result<()> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
-            "file timestamp backend is not implemented for this platform",
+            "file timestamp operations are not implemented for this platform",
         ))
     }
 }

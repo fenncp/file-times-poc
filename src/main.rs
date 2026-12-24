@@ -1,22 +1,26 @@
 use std::{fs, io, path::Path};
 
-use file_windows_poc::fs::{platform_backend, FileSystem};
+use file_windows_poc::fs::{FileSystem, platform_file_system};
 
 fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()> {
-    let backend = platform_backend();
-    let source_times = backend.get_file_times(source)?;
+    let file_system = platform_file_system();
+    let source_times = file_system.get_file_times(source)?;
 
     println!("Source Path: {}", source.display());
     println!("Source timestamps:");
-    backend.print_times(&source_times);
+    file_system.print_times(&source_times);
 
     fs::copy(source, destination)?;
-    backend.update_file_times(destination, &source_times)?;
-
-    let destination_times = backend.get_file_times(destination)?;
     println!("\nDestination Path: {}", destination.display());
+
+    let destination_times = file_system.get_file_times(destination)?;
+    println!("Destination timestamps before update:");
+    file_system.print_times(&destination_times);
+
+    file_system.update_file_times(destination, &source_times)?;
+    let destination_times = file_system.get_file_times(destination)?;
     println!("Destination timestamps after update:");
-    backend.print_times(&destination_times);
+    file_system.print_times(&destination_times);
 
     Ok(())
 }
