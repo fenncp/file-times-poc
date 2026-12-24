@@ -27,7 +27,7 @@ fn copy_file_with_timestamps(source: &Path, destination: &Path) -> io::Result<()
 
 fn main() -> io::Result<()> {
     let source = Path::new(r"./data/test.txt");
-    let destination = Path::new(r"./test_copy_4.txt");
+    let destination = Path::new(r"./data/test_copy.txt");
 
     if !source.exists() {
         return Err(io::Error::new(
